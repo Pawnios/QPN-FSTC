@@ -1,0 +1,30 @@
+\begin{table}[t]
+\centering
+\caption{Few-shot text classification on FewRel, 5-way. Accuracy is the mean over fixed test episodes with a 95\% confidence interval; \textit{sd} is the standard deviation across seeds.}
+\label{tab:main}
+\begin{tabular}{lcccccc}
+\toprule
+Method & Shot & Accuracy (\%) & sd & Params & Qubits & Depth \\
+\midrule
+Nearest centroid (no training) & 1 & $64.24 \pm 0.50$ & 0.00 & 0 & - & - \\
+Classical ProtoNet (Euclidean) & 1 & $60.93 \pm 0.51$ & 0.22 & 3072 & - & - \\
+Classical ProtoNet (Euclidean) & 1 & $62.97 \pm 0.50$ & 0.30 & 24576 & - & - \\
+Classical ProtoNet (cosine) & 1 & $59.63 \pm 0.52$ & 0.23 & 3072 & - & - \\
+Classical ProtoNet (cosine) & 1 & $64.57 \pm 0.51$ & 0.25 & 24576 & - & - \\
+Circuit-bypass control & 1 & $59.59 \pm 0.51$ & 0.65 & 3136 & - & - \\
+Variant A (measurement space) & 1 & $51.13 \pm 0.54$ & 4.13 & 3120 & 8 & 15 \\
+Variant B (density matrix) & 1 & $58.68 \pm 0.51$ & 1.49 & 3121 & 8 & 15 \\
+Variant B-Liu (amplitude average) & 1 & $58.68 \pm 0.51$ & 1.49 & 3121 & 8 & 15 \\
+\midrule
+Nearest centroid (no training) & 5 & $80.07 \pm 0.43$ & 0.00 & 0 & - & - \\
+Classical ProtoNet (Euclidean) & 5 & $72.94 \pm 0.43$ & 0.70 & 3072 & - & - \\
+Classical ProtoNet (Euclidean) & 5 & $76.87 \pm 0.43$ & 0.57 & 24576 & - & - \\
+Classical ProtoNet (cosine) & 5 & $70.91 \pm 0.44$ & 0.28 & 3072 & - & - \\
+Classical ProtoNet (cosine) & 5 & $76.42 \pm 0.43$ & 0.45 & 24576 & - & - \\
+Circuit-bypass control & 5 & $71.37 \pm 0.43$ & 0.39 & 3136 & - & - \\
+Variant A (measurement space) & 5 & $62.55 \pm 0.46$ & 0.45 & 3120 & 8 & 15 \\
+Variant B (density matrix) & 5 & $68.02 \pm 0.43$ & 1.59 & 3121 & 8 & 15 \\
+Variant B-Liu (amplitude average) & 5 & $66.13 \pm 0.44$ & 1.11 & 3121 & 8 & 15 \\
+\bottomrule
+\end{tabular}
+\end{table}
