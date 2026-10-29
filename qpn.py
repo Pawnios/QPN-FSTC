@@ -30,6 +30,8 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from reducers import load_or_fit_reducer
+
 DTYPE = torch.float64          # default.qubit backprop needs float64
 QUANTUM = {"variant_a", "variant_b", "variant_b_liu"}
 
@@ -43,6 +45,8 @@ def load_data(data_dir):
     emb = emb / np.linalg.norm(emb, axis=1, keepdims=True)
     with open(os.path.join(data_dir, "meta.json")) as f:
         meta = json.load(f)
+    if emb.ndim != 2 or emb.shape != (meta["n_instances"], meta["dim"]):
+        raise ValueError("Embedding cache shape does not match meta.json")
     return torch.tensor(emb, dtype=DTYPE), meta
 
 
@@ -57,11 +61,34 @@ def sample_episode(rel_to_rows, relations, n_way, k_shot, n_query, rng):
     return support, query
 
 
-def load_episodes(data_dir, split, k_shot, limit=None):
+def load_episodes(data_dir, split, k_shot, limit=None, n_way=5, n_query=5,
+                  allowed_rows=None):
     """`limit` takes a PREFIX, so a short run evaluates on a strict subset of
     the same fixed episodes a long run uses."""
     d = np.load(os.path.join(data_dir, f"episodes_{split}_{k_shot}shot.npz"))
     s, q = d["support"], d["query"]
+    if s.ndim != 3 or q.ndim != 3 or s.shape[1:] != (n_way, k_shot) \
+            or q.shape[1:] != (n_way, n_query) or len(s) != len(q):
+        raise ValueError(f"Saved {split} episodes do not match requested way/shot/query")
+    if allowed_rows is not None:
+        allowed = np.fromiter((row for rows in allowed_rows.values() for row in rows),
+                              dtype=np.int64)
+        if not np.isin(s, allowed).all() or not np.isin(q, allowed).all():
+            raise ValueError(f"Saved {split} episodes use rows outside the split")
+        relation_by_row = {row: relation for relation, rows in allowed_rows.items()
+                           for row in rows}
+        for e in range(len(s)):
+            episode_relations = []
+            for c in range(n_way):
+                group = np.concatenate((s[e, c], q[e, c]))
+                relations = {relation_by_row[int(row)] for row in group}
+                if len(relations) != 1:
+                    raise ValueError(f"Saved {split} class mixes relation labels")
+                episode_relations.append(relations.pop())
+            if len(set(episode_relations)) != n_way:
+                raise ValueError(f"Saved {split} episode repeats a relation")
+        if any(len(set(s[e].ravel()) & set(q[e].ravel())) for e in range(len(s))):
+            raise ValueError(f"Saved {split} support and query overlap")
     return (s[:limit], q[:limit]) if limit else (s, q)
 
 
@@ -111,15 +138,22 @@ def make_circuit(n_qubits, n_layers, measure, entangle=True, reupload=True,
 
 class Model(nn.Module):
     def __init__(self, method, in_dim, width, n_layers, entangle=True, reupload=True,
-                 per_layer=False):
+                 per_layer=False, reduction="learned_linear"):
         super().__init__()
         self.method = method
         self.width = width
         self.n_layers = n_layers
         self.per_layer = per_layer and method in QUANTUM
+        self.reduction = reduction
         n_feat = width * n_layers if self.per_layer else width
-        self.proj = None if method == "nearest_centroid" else \
-            nn.Linear(in_dim, n_feat, bias=False)  # bias cancels in the distance
+        if method == "nearest_centroid":
+            self.proj = None
+        elif reduction == "learned_linear":
+            self.proj = nn.Linear(in_dim, n_feat, bias=False)
+        else:
+            if in_dim != n_feat:
+                raise ValueError("Fixed reducer output must match circuit input width")
+            self.proj = nn.Identity()
         if method == "bypass":
             # Liu et al.'s circuit-bypass control: the PQC replaced by a classical
             # layer of MATCHED parameter count (width*width ~ n_layers*width*2 + 1),
@@ -210,6 +244,8 @@ def main():
     p.add_argument("--n_query", type=int, default=5)
     p.add_argument("--width", type=int, default=8,
                    help="qubits for quantum methods, projection dim for classical")
+    p.add_argument("--reduction", choices=["learned_linear", "pca", "lda"],
+                   default="learned_linear")
     p.add_argument("--n_layers", type=int, default=3)
     p.add_argument("--no_entangle", action="store_true")
     p.add_argument("--no_reupload", action="store_true")
@@ -224,7 +260,28 @@ def main():
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--results_dir", default="results")
     p.add_argument("--tag", default="")
+    p.add_argument("--overwrite", action="store_true",
+                   help="explicitly replace an existing result file")
     args = p.parse_args()
+
+    if args.width < 2 or args.n_way < 2 or args.n_query < 1:
+        p.error("width and n_way must be at least 2; n_query must be positive")
+    if args.reduction != "learned_linear" and args.method == "nearest_centroid":
+        p.error("nearest_centroid uses raw embeddings, not a reducer")
+
+    suffix = ""
+    if args.n_layers != 3:
+        suffix += f"L{args.n_layers}"
+    if args.per_layer_features:
+        suffix += "pl"
+    reduction_suffix = "" if args.reduction == "learned_linear" else \
+        f"_red{args.reduction}"
+    tag = args.tag or (f"{args.method}_{args.n_way}way{args.k_shot}shot"
+                       f"_w{args.width}{suffix}{reduction_suffix}_seed{args.seed}")
+    os.makedirs(args.results_dir, exist_ok=True)
+    out = os.path.join(args.results_dir, tag + ".json")
+    if os.path.exists(out) and not args.overwrite:
+        p.error(f"Result already exists: {out}; choose a new --tag or --overwrite")
 
     np.random.seed(args.seed)
     torch.manual_seed(args.seed)
@@ -232,12 +289,22 @@ def main():
 
     emb, meta = load_data(args.data)
     train_rels = sorted(meta["splits"]["train"])
-    val_s, val_q = load_episodes(args.data, "val", args.k_shot, args.val_episodes)
-    test_s, test_q = load_episodes(args.data, "test", args.k_shot, args.test_episodes)
+    val_s, val_q = load_episodes(args.data, "val", args.k_shot, args.val_episodes,
+                                 args.n_way, args.n_query, meta["splits"]["val"])
+    test_s, test_q = load_episodes(args.data, "test", args.k_shot, args.test_episodes,
+                                   args.n_way, args.n_query, meta["splits"]["test"])
 
-    model = Model(args.method, meta["dim"], args.width, args.n_layers,
+    reduction_metadata = None
+    if args.reduction != "learned_linear":
+        n_components = args.width * args.n_layers if args.per_layer_features \
+            and args.method in QUANTUM else args.width
+        reduced, reduction_metadata = load_or_fit_reducer(
+            emb.numpy(), meta, args.data, args.reduction, n_components)
+        emb = torch.tensor(reduced, dtype=DTYPE)
+
+    model = Model(args.method, emb.shape[1], args.width, args.n_layers,
                   entangle=not args.no_entangle, reupload=not args.no_reupload,
-                  per_layer=args.per_layer_features)
+                  per_layer=args.per_layer_features, reduction=args.reduction)
     n_params = sum(q.numel() for q in model.parameters())
 
     specs = None
@@ -289,17 +356,9 @@ def main():
     infer_seconds = time.time() - t1
     mean, ci = mean_ci95(accs)
 
-    suffix = ""
-    if args.n_layers != 3:
-        suffix += f"L{args.n_layers}"
-    if args.per_layer_features:
-        suffix += "pl"
-    tag = args.tag or (f"{args.method}_{args.n_way}way{args.k_shot}shot"
-                       f"_w{args.width}{suffix}_seed{args.seed}")
-    os.makedirs(args.results_dir, exist_ok=True)
-    out = os.path.join(args.results_dir, tag + ".json")
     with open(out, "w") as f:
         json.dump({"config": vars(args), "n_params": n_params, "circuit": specs,
+                   "reduction_metadata": reduction_metadata,
                    "n_episodes": len(accs), "accuracy_mean": mean, "accuracy_ci95": ci,
                    "best_val_accuracy": best_val, "train_seconds": train_seconds,
                    "infer_seconds": infer_seconds,

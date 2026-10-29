@@ -1,60 +1,56 @@
-1.one time
-cd ~/Desktop/Qprotonet/QPN-FSTC
+# Running QPN-FSTC
+
+Work from `/Users/devaggarwal/BTP/Mid_sem/QPN-FSTC`. Read
+`ABLATION_IMPLEMENTATION_PLAN.md` for the experiment protocol and checklist.
+
+## Environment and existing data
+
+```bash
+cd /Users/devaggarwal/BTP/Mid_sem/QPN-FSTC
 python3 -m venv .venv
 source .venv/bin/activate
-pip install --upgrade pip
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
+```
 
-2. once -> to download data 
-python prepare_data.py --out data
+The repository already contains `data/embeddings.npy`, `data/meta.json`, and
+the fixed validation/test episode files. Do not regenerate them during an
+ablation sweep: all methods should use the same saved episodes.
 
-4. proof it works, ~1 minute.
+## Short checks without changing saved research results
 
-bash
-python qpn.py --method variant_b --k_shot 1 --self_check \
-    --train_episodes 200 --test_episodes 100 --val_episodes 50 --eval_every 100
+```bash
+python -m unittest discover -s tests -v
+python run_ablations.py --dry-run
+mkdir -p /private/tmp/qpn_smoke
+python qpn.py --method variant_b --reduction pca --width 2 --k_shot 1 \
+  --train_episodes 2 --val_episodes 2 --test_episodes 2 --eval_every 2 \
+  --results_dir /private/tmp/qpn_smoke --tag smoke_pca_2q_1shot
+```
 
-Prints the circuit specs, the parameter count, the identity check at ~1e-15, and a test accuracy. This is the screenshot to have on your laptop tomorrow if anyone asks whether the code runs.
+The short model run checks execution only. Its accuracy is not an ablation
+result. The dry run writes `results/ablation_log.csv`, showing completed and
+pending configurations without training. An existing result is reused only
+when its saved configuration matches the requested protocol.
 
-Step 3 — full sweep, ~1.5–2 hours. Leave the terminal open.
+## Full experiment, after deciding to run it
 
+```bash
+python run_ablations.py
+```
 
-TRAIN=1500 bash run_all.sh
-python summarise.py --results_dir results
+This directly runs the 72 Variant B shot/qubit/reduction/seed combinations,
+resumes matched completed configurations, and refreshes
+`results/ablation_log.csv` after each run. The default is 5,000 training,
+300 validation, and 1,000 test episodes per configuration. Use the default
+settings for the main comparison; changing episode counts makes prior result
+files a different protocol.
 
-## Your final-results command
-bash
-cd ~/Desktop/Qprotonet/QPN-FSTC
-source .venv/bin/activate
-caffeinate -i bash run_final.sh
+To run the older classical and Liu-style baselines first, then the same
+ablation grid, use `bash run_final.sh ablations` instead. `run_all.sh` is a
+compatibility alias for that command. `bash run_final.sh` without an argument
+runs only the older baseline grid; `bash run_final.sh matched` adds its
+separate matched-parameter experiment.
 
-5,000 training episodes, 3 seeds, 7 methods, both shot settings, 1,000 fixed test episodes. About 1.5–2 hours. Prints the table, writes paper/main_table.tex ready to paste, and generates the figures.
-
-Three things built in:
-
-caffeinate -i stops your Mac sleeping mid-run. Without it a closed lid kills everything.
-It's resumable. Any configuration whose results file already exists is skipped, so if it dies just run it again — nothing recomputes.
-Classical runs go first in each block, so the table starts filling within the first minute and you can see it's working.
-
-Want the ablations too? caffeinate -i bash run_final.sh ablations — adds ~40 minutes for the qubit-count, depth, entangling and re-uploading arms.
-
-
-
-## Running the pipeline
-cd ~/Desktop/Qprotonet/QPN-FSTC
-source .venv/bin/activate
-caffeinate -i bash run_final.sh 2>&1 | tee results/run.log
-
--> What it does: 7 methods × {1-shot, 5-shot} × 3 seeds, at 5,000 training episodes and 1,000 fixed test episodes, plus the unconstrained classical baseline at 64 dimensions. Classical runs go first so the table starts filling within a minute.
-
-## Extras
-caffeinate -i bash run_final.sh matched      # the 24.6k-parameter matched pair, ~1 h
-caffeinate -i bash run_final.sh ablations    # qubits, depth, entangling, re-uploading, ~40 min
-
-Both are resumable and skip anything already done, so you can stop and restart freely.
-
-## to reprint
-To reprint results without recomputing
-
-python summarise.py --results_dir results
-python figures.py --results_dir results --out_dir paper/figures
+On macOS, prefix a long-running command with `caffeinate -i` if you need to
+keep the computer awake. No full ablation run has been launched by the
+implementation work described in the plan.

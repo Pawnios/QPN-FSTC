@@ -34,12 +34,18 @@ Splits are class-disjoint. FewRel's official test labels are not public, so:
 
 ## 2. Quick check (~1 minute)
 
+    mkdir -p /private/tmp/qpn_smoke
     python qpn.py --method variant_b --k_shot 1 --train_episodes 200 \
-        --test_episodes 100 --val_episodes 50 --eval_every 100
+        --test_episodes 100 --val_episodes 50 --eval_every 100 \
+        --results_dir /private/tmp/qpn_smoke --tag smoke_variant_b
 
 ## 3. Full sweep (a few hours — run it in a terminal you can leave open)
 
-    bash run_all.sh                     # or: TRAIN=1500 bash run_all.sh  (faster)
+    bash run_all.sh
+
+`run_all.sh` now delegates to `run_final.sh ablations`. It runs the main
+baselines and the requested Variant B ablation grid. To inspect the grid and
+write a status log without training, use `python run_ablations.py --dry-run`.
 
 Then:
 
@@ -84,3 +90,31 @@ compute-bound, so a GPU barely helps; parallelise across seeds instead.
 - Model selection uses validation **classes** only; test episodes are scored once.
 - `--test_episodes` takes a prefix of the fixed set, so a short run evaluates on a
   strict subset of the same episodes a long run uses.
+
+## Requested ablations
+
+The Variant B grid varies 5-way 1-shot / 5-way 5-shot, 2/4/8/10 qubits,
+`learned_linear` / `pca` / `lda` reduction, and seeds 0/1/2. It uses five
+queries per class, three quantum layers, 5,000 training episodes, 300 fixed
+validation episodes, and 1,000 fixed test episodes by default. Run it directly
+with `python run_ablations.py`. Use `--jobs 3` to train three independent
+configurations concurrently when the machine has enough memory. Its resumable status
+and plain results table live in `results/ablation_log.csv`; detailed per-run
+values remain in `results/*.json`.
+
+The frozen MiniLM encoder produces 384 features. `learned_linear` trains the
+bias-free 384-to-qubit-count projection jointly with the circuit. PCA uses
+training embeddings only; LDA uses training embeddings and training relation
+labels only. PCA/LDA are fitted once, saved in a reproducible local cache,
+standardized by training-component mean and standard deviation, then frozen.
+The result metadata records the sorted training relation-to-label mapping used
+for LDA.
+No validation or test examples are used to fit or scale them. This means the
+reduction comparison also changes the number of trainable parameters. Qubit
+count and circuit input width change together, so the qubit sweep measures
+their combined effect.
+
+The density-matrix prototype is evaluated through mean squared state overlaps,
+which is exactly equal to constructing the full matrix for the present pure
+states. `tests/test_density_equivalence.py` verifies the equality and gradients
+with small explicit matrices; the full sweep uses the efficient overlap path.

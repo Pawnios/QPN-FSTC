@@ -52,7 +52,9 @@ def fig_main(runs, out_dir):
     for r in runs:
         c = r["config"]
         if (c["width"], c["n_layers"]) == (8, 3) and not c.get("no_entangle") \
-                and not c.get("no_reupload"):
+                and not c.get("no_reupload") \
+                and c.get("reduction", "learned_linear") == "learned_linear" \
+                and not c.get("per_layer_features", False):
             g[(c["method"], c["k_shot"])].append(r)
     methods = [m for m in ORDER if any(k[0] == m for k in g)]
     if not methods:
@@ -80,7 +82,9 @@ def fig_qubits(runs, out_dir):
     for r in runs:
         c = r["config"]
         if c["method"] == "variant_b" and c["k_shot"] == 1 and c["n_layers"] == 3 \
-                and not c.get("no_entangle") and not c.get("no_reupload"):
+                and not c.get("no_entangle") and not c.get("no_reupload") \
+                and c.get("reduction", "learned_linear") == "learned_linear" \
+                and not c.get("per_layer_features", False):
             g[c["width"]].append(r)
     if len(g) < 2:
         return
@@ -102,7 +106,9 @@ def fig_depth(runs, out_dir):
     for r in runs:
         c = r["config"]
         if c["method"] == "variant_b" and c["k_shot"] == 1 and c["width"] == 8 \
-                and not c.get("no_entangle") and not c.get("no_reupload"):
+                and not c.get("no_entangle") and not c.get("no_reupload") \
+                and c.get("reduction", "learned_linear") == "learned_linear" \
+                and not c.get("per_layer_features", False):
             g[c["n_layers"]].append(r)
     if len(g) < 2:
         return
@@ -129,6 +135,9 @@ def fig_gradnorms(runs, out_dir):
             continue
         if c["method"] not in ("variant_a", "variant_b", "variant_b_liu"):
             continue
+        if c.get("reduction", "learned_linear") != "learned_linear" \
+                or c.get("per_layer_features", False):
+            continue
         if (c["width"], c["n_layers"]) != (8, 3):
             continue
         y = np.array(r["grad_norms"])
@@ -153,7 +162,9 @@ def fig_paired(runs, out_dir):
         for r in runs:
             c = r["config"]
             if (c["method"], c["k_shot"], c["seed"], c["width"], c["n_layers"]) == \
-                    (m, k, seed, 8, 3):
+                    (m, k, seed, 8, 3) and \
+                    c.get("reduction", "learned_linear") == "learned_linear" \
+                    and not c.get("per_layer_features", False):
                 return np.array(r["per_episode_accuracy"])
         return None
     a, b = get("classical_euclid", 1), get("variant_b", 1)

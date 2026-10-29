@@ -2,7 +2,7 @@
 # QPN-FSTC -- FINAL RESULTS. The headline table.
 #
 #   caffeinate -i bash run_final.sh              # main grid, ~1.5-2 h
-#   caffeinate -i bash run_final.sh ablations    # main grid + ablations, +~40 min
+#   caffeinate -i bash run_final.sh ablations    # main grid + 72-run ablation grid
 #
 # Resumable: a configuration whose results file already exists is skipped, so if
 # the run is interrupted just start it again. Nothing is recomputed.
@@ -25,6 +25,8 @@ run () {   # run <method> <k_shot> <seed> [width] -- width defaults to 8
   local m=$1 k=$2 s=$3 w=${4:-8}
   local tag="${m}_5way${k}shot_w${w}_seed${s}"
   if [ -f "results/${tag}.json" ]; then
+    $PY verify_result.py "results/${tag}.json" "$m" "$k" "$s" "$w" \
+        "$TRAIN" "$TEST" "$VAL" "$EVERY" 3 0
     echo "  skip  ${tag}  (already done)"
     return
   fi
@@ -63,7 +65,12 @@ if [ "$1" = "matched" ] || [ "$2" = "matched" ]; then
     for k in 1 5; do
       for m in variant_b variant_b_liu; do
         tag="${m}_5way${k}shot_w8L8pl_seed${s}"
-        [ -f "results/${tag}.json" ] && { echo "  skip  $tag"; continue; }
+        if [ -f "results/${tag}.json" ]; then
+          $PY verify_result.py "results/${tag}.json" "$m" "$k" "$s" 8 \
+              "$TRAIN" "$TEST" "$VAL" "$EVERY" 8 1
+          echo "  skip  $tag"
+          continue
+        fi
         echo "  run   $tag"
         $PY qpn.py --method "$m" --k_shot "$k" --seed "$s" --width 8 --n_layers 8 \
             --per_layer_features --train_episodes "$TRAIN" --test_episodes "$TEST" \
@@ -75,28 +82,9 @@ fi
 
 if [ "$1" = "ablations" ] || [ "$2" = "ablations" ]; then
   echo
-  echo "=== ABLATIONS (variant_b, 1-shot, seed 0) ==="
-  for w in 4 6 10; do
-    tag="variant_b_5way1shot_w${w}_seed0"
-    [ -f "results/${tag}.json" ] && { echo "  skip  $tag"; continue; }
-    $PY qpn.py --method variant_b --k_shot 1 --seed 0 --width "$w" --n_layers 3 \
-        --train_episodes "$TRAIN" --test_episodes "$TEST" --val_episodes "$VAL" \
-        --eval_every "$EVERY" --results_dir results
-  done
-  for L in 1 2 5; do
-    tag="variant_b_layers${L}_seed0"
-    [ -f "results/${tag}.json" ] && { echo "  skip  $tag"; continue; }
-    $PY qpn.py --method variant_b --k_shot 1 --seed 0 --width 8 --n_layers "$L" \
-        --train_episodes "$TRAIN" --test_episodes "$TEST" --val_episodes "$VAL" \
-        --eval_every "$EVERY" --results_dir results --tag "$tag"
-  done
-  for opt in no_entangle no_reupload; do
-    tag="variant_b_${opt}_seed0"
-    [ -f "results/${tag}.json" ] && { echo "  skip  $tag"; continue; }
-    $PY qpn.py --method variant_b --k_shot 1 --seed 0 --width 8 --n_layers 3 \
-        --"$opt" --train_episodes "$TRAIN" --test_episodes "$TEST" \
-        --val_episodes "$VAL" --eval_every "$EVERY" --results_dir results --tag "$tag"
-  done
+  echo "=== ABLATIONS: shots x qubits x reducers x seeds ==="
+  $PY run_ablations.py --train-episodes "$TRAIN" --test-episodes "$TEST" \
+      --val-episodes "$VAL" --eval-every "$EVERY"
 fi
 
 echo

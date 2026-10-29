@@ -32,7 +32,9 @@ def collect(results_dir):
             r = json.load(f)
         c = r["config"]
         key = (c["method"], c["k_shot"], c["width"], c["n_layers"],
-               c.get("no_entangle", False), c.get("no_reupload", False))
+               c.get("no_entangle", False), c.get("no_reupload", False),
+               c.get("reduction", "learned_linear"),
+               c.get("per_layer_features", False))
         groups[key].append(r)
     return groups
 
@@ -59,7 +61,9 @@ def main():
     # ---- main table: default architecture only (8 wide, 3 layers, full circuit)
     main_rows = []
     CLASSICAL = ("nearest_centroid", "classical_euclid", "classical_cosine")
-    for (m, k, w, L, noe, nor), runs in groups.items():
+    for (m, k, w, L, noe, nor, reduction, per_layer), runs in groups.items():
+        if reduction != "learned_linear" or per_layer:
+            continue  # separate ablation_log.csv holds PCA/LDA and per-layer runs
         # quantum arms only at the default architecture; classical baselines at
         # any projection dimension, so the unconstrained classical row shows too
         if m in CLASSICAL:
@@ -113,11 +117,13 @@ def main():
 
     # ---- ablations
     abl = [(k, v) for k, v in groups.items()
-           if k[0] == "variant_b" and (k[2], k[3], k[4], k[5]) != (8, 3, False, False)]
+           if k[0] == "variant_b" and k[6] == "learned_linear" and not k[7]
+           and (k[2], k[3], k[4], k[5]) != (8, 3, False, False)]
     if abl:
         print(f"\n{'ablation (variant B, 1-shot)':<40}{'acc %':>16}")
         print("-" * 56)
-        for (m, k, w, L, noe, nor), runs in sorted(abl, key=lambda x: (x[0][2], x[0][3])):
+        for (m, k, w, L, noe, nor, reduction, per_layer), runs in \
+                sorted(abl, key=lambda x: (x[0][2], x[0][3])):
             mean, ci, _, _, _ = row_stats(runs)
             name = f"qubits={w}, layers={L}"
             if noe:
