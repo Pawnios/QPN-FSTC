@@ -1,0 +1,8 @@
+circuit: 10 qubits, 120 gates, 30 CNOTs, depth 15
+variant_b_5way1shot_q10_pca_lr0.001_seed0: QPN-FSTC (Variant B, ours), 61 trainable parameters
+  ep   1000  loss 1.6032  val 0.2441  best 0.2441  tau 16.382  59s
+  ep   2000  loss 1.5502  val 0.2521  best 0.2521  tau 22.012  118s
+  ep   3000  loss 1.5825  val 0.2583  best 0.2583  tau 29.790  176s
+  ep   4000  loss 1.5975  val 0.2580  best 0.2583  tau 40.467  234s
+  ep   5000  loss 1.6243  val 0.2637  best 0.2637  tau 49.225  293s
+TEST variant_b_5way1shot_q10_pca_lr0.001_seed0: 29.67% on 1000 episodes

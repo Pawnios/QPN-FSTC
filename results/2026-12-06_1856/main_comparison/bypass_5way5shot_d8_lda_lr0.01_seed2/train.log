@@ -1,0 +1,7 @@
+bypass_5way5shot_d8_lda_lr0.01_seed2: Circuit-bypass control, 65 trainable parameters
+  ep   1000  loss 0.9775  val 0.6447  best 0.6447  tau 0.434  3s
+  ep   2000  loss 0.3547  val 0.6369  best 0.6447  tau 0.258  4s
+  ep   3000  loss 0.3114  val 0.6411  best 0.6447  tau 0.173  5s
+  ep   4000  loss 0.9954  val 0.6457  best 0.6457  tau 0.141  6s
+  ep   5000  loss 0.6084  val 0.6415  best 0.6457  tau 0.103  7s
+TEST bypass_5way5shot_d8_lda_lr0.01_seed2: 68.22% on 1000 episodes

@@ -1,0 +1,8 @@
+{
+  "bypass": 0.01,
+  "classical_cosine": 0.005,
+  "classical_euclid": 0.005,
+  "variant_a": 0.001,
+  "variant_b": 0.001,
+  "variant_b_liu": 0.001
+}

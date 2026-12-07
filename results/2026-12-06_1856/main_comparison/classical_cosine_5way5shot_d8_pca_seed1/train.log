@@ -1,0 +1,7 @@
+classical_cosine_5way5shot_d8_pca_seed1: Classical ProtoNet (cosine), 1 trainable parameters
+  ep   1000  loss 1.2702  val 0.6120  best 0.6120  tau 4.276  3s
+  ep   2000  loss 1.0224  val 0.6120  best 0.6120  tau 4.301  4s
+  ep   3000  loss 0.7582  val 0.6120  best 0.6120  tau 4.278  4s
+  ep   4000  loss 0.8114  val 0.6120  best 0.6120  tau 4.315  5s
+  ep   5000  loss 0.8561  val 0.6120  best 0.6120  tau 4.410  6s
+TEST classical_cosine_5way5shot_d8_pca_seed1: 65.18% on 1000 episodes

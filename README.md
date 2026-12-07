@@ -1,120 +1,67 @@
-# QPN-FSTC
+# QPN-FSTC: quantum prototypical network for few-shot text classification
 
-Quantum Prototypical Networks for Few-Shot Text Classification.
-Seven methods, one pipeline, byte-identical episodes, matched parameter budgets.
+Few-shot relation classification on FewRel 1.0 (5-way, 1-shot and 5-shot).
+Each sentence is turned into 384 numbers by a frozen MiniLM encoder, reduced
+to 8 features (learned linear, PCA or LDA), and classified by comparing a
+query with one prototype per class. QPN-FSTC encodes the features as quantum
+states and uses the **density matrix of each class's support states** as the
+prototype. It is compared with nearest centroid, classical prototypical
+networks, a circuit-bypass control, a measurement-space quantum variant and
+Liu et al.'s amplitude-average prototype, on the same 1,000 test episodes.
 
-    prepare_data.py   once: FewRel -> frozen MiniLM cache -> FIXED episode sets
-    qpn.py            all seven methods (--method), training and evaluation
-    summarise.py      console table + CSV + booktabs LaTeX table
-    figures.py        paper-ready vector PDF figures
-    run_all.sh        full sweep: main grid + ablations
+## How to run
 
-## Setup (run in Terminal, from this folder)
-
-    python3 -m venv .venv
-    source .venv/bin/activate
-    pip install --upgrade pip
-    pip install -r requirements.txt
-
-## 1. Prepare the data (once, a few minutes)
-
-    python prepare_data.py --out data
-
-Downloads FewRel 1.0, encodes 56,000 instances with a frozen `all-MiniLM-L6-v2`,
-and writes the fixed evaluation episodes. **Do not run it twice** — every method
-must score byte-identical episodes.
-
-Splits are class-disjoint. FewRel's official test labels are not public, so:
-
-| split | relations | source | used for |
-|---|---|---|---|
-| train | 52 | train_wiki | episodic training |
-| val | 12 | train_wiki, held out | **all** model selection |
-| test | 16 | val_wiki | scored once per method |
-
-## 2. Quick check (~1 minute)
-
-    mkdir -p /private/tmp/qpn_smoke
-    python qpn.py --method variant_b --k_shot 1 --train_episodes 200 \
-        --test_episodes 100 --val_episodes 50 --eval_every 100 \
-        --results_dir /private/tmp/qpn_smoke --tag smoke_variant_b
-
-## 3. Full sweep (a few hours — run it in a terminal you can leave open)
-
-    bash run_all.sh
-
-`run_all.sh` now delegates to `run_final.sh ablations`. It runs the main
-baselines and the requested Variant B ablation grid. To inspect the grid and
-write a status log without training, use `python run_ablations.py --dry-run`.
-
-Then:
-
-    python summarise.py --results_dir results
-    python figures.py --results_dir results --out_dir paper/figures
-
-## The methods
-
-| `--method` | What it is |
-|---|---|
-| `nearest_centroid` | class means of the raw frozen embeddings, no training. Sanity floor |
-| `classical_euclid` | Snell et al. ProtoNet, same linear projection, squared Euclidean |
-| `classical_cosine` | as above, cosine similarity |
-| `bypass` | circuit-bypass control (Liu et al.): PQC replaced by a classical layer of matched parameter count |
-| `variant_a` | PQC → Pauli-Z expectation values → class means → Euclidean |
-| `variant_b` | PQC → states → **density-matrix** prototype → fidelity |
-| `variant_b_liu` | PQC → states → **amplitude-average** prototype (Liu et al. eq. 8) |
-
-The whole contribution is one line of difference:
-
-```
-variant_b       F = (1/K) sum_i |<q|psi_i>|^2      sum of the squares   (incoherent)
-variant_b_liu   F = |(1/K) sum_i <psi_i|q>|^2      square of the sum    (coherent)
+```bash
+source .venv/bin/activate
+python -m unittest discover -s tests          # checks, a few seconds
+caffeinate -i python run_experiments.py       # everything (macOS: caffeinate keeps it awake)
 ```
 
-## Resources at the default configuration
+- `python run_experiments.py --resume` continues the latest results folder after an interruption.
+- `python run_experiments.py --only main_comparison --resume` runs one experiment.
+- `python run_experiments.py --dry-run` lists what would run and roughly how long.
+- `python run_experiments.py --help` shows every option.
 
-8 qubits, 96 gates (48 RY, 24 RZ, 24 CNOT), circuit depth 15, 256-amplitude state
-vector. Trainable parameters: 3,072 classical / 3,120 Variant A / 3,121 Variant B /
-3,136 bypass — matched to within 0.5%.
+The entity-names ablation needs two extra text versions, built once (internet needed):
+`python -m ablations.entity_names --build no_tags` and `... --build masked`.
 
-Roughly 65 ms per training episode. The simulation is overhead-bound, not
-compute-bound, so a GPU barely helps; parallelise across seeds instead.
+## Where the results are
 
-## Notes
+```
+results/<date_time>/
+  RESULTS.md                       every experiment's table on one page
+  learning_rate/                   learning rate chosen per method (validation only)
+  main_comparison/                 7 methods x learned linear / PCA / LDA
+  ablations/
+    qubits_and_reduction/          2-10 qubits x reduction, + quantum overlaps
+    dimension_sweep/               nearest centroid at 2-384 dimensions
+    bliu_vs_qubits/                QPN-FSTC vs Liu et al. across qubits
+    input_64/                      64 input features instead of 8
+    circuit_parts/                 no entanglement / no re-uploading / fewer layers
+    entity_names/                  text with / without / masked entity names
+    measurement_shots/             noisy measurements instead of exact overlaps
+```
 
-- The encoder is frozen and cached; training never runs a transformer.
-- `all-MiniLM-L6-v2` emits unit-norm vectors, so no dataset-level normalisation
-  statistic is computed anywhere and nothing leaks across episodes.
-- No BatchNorm or LayerNorm anywhere: batch statistics would mix support and query
-  within an episode.
-- Model selection uses validation **classes** only; test episodes are scored once.
-- `--test_episodes` takes a prefix of the fixed set, so a short run evaluates on a
-  strict subset of the same episodes a long run uses.
+Every experiment folder has `README.md` (what it tests and how to read it),
+`results_table.md` / `.png` (the table), `overview_table.md` (accuracy, seed SD,
+parameters, qubits, depth, CNOTs), `summary.csv` (every seed's score),
+`figures/` (PDF + PNG) and one folder per training run (`result.json`,
+`train.log`, `model.pt`). Accuracy is the mean over 5 seeds with the seed
+standard deviation. Old results are kept in `results/00_archive_initial_runs/`.
 
-## Requested ablations
+## Code
 
-The Variant B grid varies 5-way 1-shot / 5-way 5-shot, 2/4/8/10 qubits,
-`learned_linear` / `pca` / `lda` reduction, and seeds 0/1/2. It uses five
-queries per class, three quantum layers, 5,000 training episodes, 300 fixed
-validation episodes, and 1,000 fixed test episodes by default. Run it directly
-with `python run_ablations.py`. Use `--jobs 3` to train three independent
-configurations concurrently when the machine has enough memory. Its resumable status
-and plain results table live in `results/ablation_log.csv`; detailed per-run
-values remain in `results/*.json`.
-
-The frozen MiniLM encoder produces 384 features. `learned_linear` trains the
-bias-free 384-to-qubit-count projection jointly with the circuit. PCA uses
-training embeddings only; LDA uses training embeddings and training relation
-labels only. PCA/LDA are fitted once, saved in a reproducible local cache,
-standardized by training-component mean and standard deviation, then frozen.
-The result metadata records the sorted training relation-to-label mapping used
-for LDA.
-No validation or test examples are used to fit or scale them. This means the
-reduction comparison also changes the number of trainable parameters. Qubit
-count and circuit input width change together, so the qubit sweep measures
-their combined effect.
-
-The density-matrix prototype is evaluated through mean squared state overlaps,
-which is exactly equal to constructing the full matrix for the present pure
-states. `tests/test_density_equivalence.py` verifies the equality and gradients
-with small explicit matrices; the full sweep uses the efficient overlap path.
+| File | What it does |
+| --- | --- |
+| `qpn_fstc.py` | **our method**: density-matrix prototype and fidelity score |
+| `algorithm_variants/` | the methods we compare against, one file each: `nearest_centroid.py`, `classical_protonet.py`, `circuit_bypass.py`, `variant_a.py`, `variant_b_liu.py` |
+| `quantum_circuit.py` | the one quantum circuit all quantum methods use |
+| `feature_reduction.py` | learned linear / PCA / LDA (PCA and LDA fitted on training sentences only) |
+| `training.py` | data, training, checkpoint choice and testing for one run |
+| `experiments/` | `learning_rate.py`, `main_comparison.py`: what each runs, its table and figures |
+| `ablations/` | one file per ablation: what it runs, its table, its figures and any extra analysis |
+| `run_experiments.py` | runs everything and writes all tables and figures |
+| `make_tables.py`, `make_figures.py` | table and figure helpers shared by all experiments |
+| `prepare_data.py` | one-off: FewRel -> embeddings and fixed episodes in `data/` (already done) |
+| `draw_circuit.py` | circuit diagram for the paper (needs reportlab) |
+| `tests/` | the scoring maths and the train-only PCA/LDA fitting |

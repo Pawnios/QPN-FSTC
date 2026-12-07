@@ -1,0 +1,7 @@
+numpy
+scipy
+torch
+sentence-transformers
+pennylane
+matplotlib
+scikit-learn

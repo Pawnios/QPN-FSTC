@@ -1,0 +1,7 @@
+classical_euclid_5way5shot_d8_pca_seed3: Classical ProtoNet (Euclidean), 1 trainable parameters
+  ep   1000  loss 0.2253  val 0.6247  best 0.6247  tau 0.438  2s
+  ep   2000  loss 1.2014  val 0.6247  best 0.6247  tau 0.420  3s
+  ep   3000  loss 0.9852  val 0.6247  best 0.6247  tau 0.428  4s
+  ep   4000  loss 1.1185  val 0.6247  best 0.6247  tau 0.448  5s
+  ep   5000  loss 0.8537  val 0.6247  best 0.6247  tau 0.428  6s
+TEST classical_euclid_5way5shot_d8_pca_seed3: 66.50% on 1000 episodes

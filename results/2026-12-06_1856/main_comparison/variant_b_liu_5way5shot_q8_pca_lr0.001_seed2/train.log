@@ -1,0 +1,8 @@
+circuit: 8 qubits, 96 gates, 24 CNOTs, depth 15
+variant_b_liu_5way5shot_q8_pca_lr0.001_seed2: Variant B-Liu (amplitude average), 49 trainable parameters
+  ep   1000  loss 1.5969  val 0.2636  best 0.2636  tau 22.137  48s
+  ep   2000  loss 1.6213  val 0.2623  best 0.2636  tau 52.766  93s
+  ep   3000  loss 1.4785  val 0.2783  best 0.2783  tau 110.143  140s
+  ep   4000  loss 1.6268  val 0.2801  best 0.2801  tau 173.414  186s
+  ep   5000  loss 1.3369  val 0.2777  best 0.2801  tau 203.426  231s
+TEST variant_b_liu_5way5shot_q8_pca_lr0.001_seed2: 34.13% on 1000 episodes

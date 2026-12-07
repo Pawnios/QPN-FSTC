@@ -1,0 +1,2 @@
+nearest_centroid_5way1shot_d8_pca_seed0: Nearest centroid (no training), 0 trainable parameters
+TEST nearest_centroid_5way1shot_d8_pca_seed0: 51.56% on 1000 episodes

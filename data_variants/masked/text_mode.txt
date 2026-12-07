@@ -1,0 +1,2 @@
+masked
+example row 0: In April 2014 , the [HEAD] ruled that the [TAIL] 's Data Retention Directive was invalid .

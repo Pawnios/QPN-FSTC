@@ -1,0 +1,25 @@
+method,shot,qubits,reduction,lr,text,n_seeds,mean_acc_pct,sd_acc_pct,seed0_acc_pct,seed1_acc_pct,seed2_acc_pct,seed3_acc_pct,seed4_acc_pct,params,mean_best_val_pct,mean_tau_final,mean_train_minutes
+Nearest centroid (no training),1-shot,-,PCA,0.005,with entity names,1,51.56,,51.56,,,,,0.0,46.467,,0.001
+Nearest centroid (no training),1-shot,-,PCA,0.005,no entity tags,1,50.09,,50.09,,,,,0.0,46.373,,0.0
+Nearest centroid (no training),1-shot,-,PCA,0.005,entities masked,1,50.06,,50.06,,,,,0.0,46.987,,0.0
+Nearest centroid (no training),1-shot,-,LDA,0.005,with entity names,1,55.54,,55.54,,,,,0.0,49.973,,0.0
+Nearest centroid (no training),1-shot,-,LDA,0.005,no entity tags,1,55.55,,55.55,,,,,0.0,49.947,,0.002
+Nearest centroid (no training),1-shot,-,LDA,0.005,entities masked,1,54.83,,54.83,,,,,0.0,47.547,,0.0
+Nearest centroid (no training),5-shot,-,PCA,0.005,with entity names,1,66.5,,66.5,,,,,0.0,62.467,,0.001
+Nearest centroid (no training),5-shot,-,PCA,0.005,no entity tags,1,64.81,,64.81,,,,,0.0,61.933,,0.0
+Nearest centroid (no training),5-shot,-,PCA,0.005,entities masked,1,64.42,,64.42,,,,,0.0,63.373,,0.0
+Nearest centroid (no training),5-shot,-,LDA,0.005,with entity names,1,67.92,,67.92,,,,,0.0,63.547,,0.0
+Nearest centroid (no training),5-shot,-,LDA,0.005,no entity tags,1,67.86,,67.86,,,,,0.0,62.347,,0.0
+Nearest centroid (no training),5-shot,-,LDA,0.005,entities masked,1,66.58,,66.58,,,,,0.0,60.587,,0.0
+Classical ProtoNet (Euclidean),1-shot,-,Learned linear,0.005,with entity names,5,61.1,0.21,61.28,60.98,61.0,60.88,61.36,3073.0,56.808,0.905,0.141
+Classical ProtoNet (Euclidean),1-shot,-,Learned linear,0.005,no entity tags,5,60.48,0.44,61.02,60.1,59.97,60.73,60.6,3073.0,56.499,0.865,0.078
+Classical ProtoNet (Euclidean),1-shot,-,Learned linear,0.005,entities masked,5,58.68,0.66,59.13,58.44,57.63,58.96,59.24,3073.0,54.885,0.865,0.079
+Classical ProtoNet (Euclidean),5-shot,-,Learned linear,0.005,with entity names,5,72.68,0.5,73.19,72.23,73.19,72.64,72.15,3073.0,71.701,1.829,0.174
+Classical ProtoNet (Euclidean),5-shot,-,Learned linear,0.005,no entity tags,5,72.54,0.41,72.76,71.97,72.23,72.85,72.87,3073.0,71.696,1.706,0.078
+Classical ProtoNet (Euclidean),5-shot,-,Learned linear,0.005,entities masked,5,69.9,0.44,69.84,69.94,69.24,69.99,70.47,3073.0,69.507,1.643,0.081
+"QPN-FSTC (Variant B, ours)",1-shot,8,Learned linear,0.001,with entity names,5,60.93,0.38,60.48,61.39,61.01,61.15,60.62,3121.0,56.227,7.605,3.882
+"QPN-FSTC (Variant B, ours)",1-shot,8,Learned linear,0.001,no entity tags,5,60.36,0.57,60.61,61.19,59.79,60.3,59.9,3121.0,56.408,7.446,4.646
+"QPN-FSTC (Variant B, ours)",1-shot,8,Learned linear,0.001,entities masked,5,58.18,0.73,58.75,58.43,56.92,58.21,58.6,3121.0,54.717,7.629,4.036
+"QPN-FSTC (Variant B, ours)",5-shot,8,Learned linear,0.001,with entity names,5,68.22,0.45,68.34,68.33,68.78,67.55,68.07,3121.0,68.339,12.1,4.745
+"QPN-FSTC (Variant B, ours)",5-shot,8,Learned linear,0.001,no entity tags,5,68.44,0.35,68.48,68.5,68.97,68.13,68.11,3121.0,68.251,12.052,5.194
+"QPN-FSTC (Variant B, ours)",5-shot,8,Learned linear,0.001,entities masked,5,66.59,0.76,67.05,66.96,66.64,67.04,65.26,3121.0,66.347,11.273,4.948

@@ -1,0 +1,41 @@
+method,shot,qubits,reduction,lr,n_seeds,mean_acc_pct,sd_acc_pct,seed0_acc_pct,seed1_acc_pct,seed2_acc_pct,seed3_acc_pct,seed4_acc_pct,params,mean_best_val_pct,mean_tau_final,mean_train_minutes
+Nearest centroid (no training),1-shot,-,PCA,0.005,1,51.56,,51.56,,,,,0.0,46.467,,0.001
+Nearest centroid (no training),1-shot,-,LDA,0.005,1,55.54,,55.54,,,,,0.0,49.973,,0.0
+Nearest centroid (no training),5-shot,-,PCA,0.005,1,66.5,,66.5,,,,,0.0,62.467,,0.001
+Nearest centroid (no training),5-shot,-,LDA,0.005,1,67.92,,67.92,,,,,0.0,63.547,,0.0
+Classical ProtoNet (Euclidean),1-shot,-,Learned linear,0.005,5,61.1,0.21,61.28,60.98,61.0,60.88,61.36,3073.0,56.808,0.905,0.141
+Classical ProtoNet (Euclidean),1-shot,-,PCA,0.005,5,51.56,0.0,51.56,51.56,51.56,51.56,51.56,1.0,46.467,0.196,0.121
+Classical ProtoNet (Euclidean),1-shot,-,LDA,0.005,5,55.54,0.0,55.54,55.54,55.54,55.54,55.54,1.0,49.973,0.275,0.104
+Classical ProtoNet (Euclidean),5-shot,-,Learned linear,0.005,5,72.68,0.5,73.19,72.23,73.19,72.64,72.15,3073.0,71.701,1.829,0.174
+Classical ProtoNet (Euclidean),5-shot,-,PCA,0.005,5,66.5,0.0,66.5,66.5,66.5,66.5,66.5,1.0,62.467,0.435,0.107
+Classical ProtoNet (Euclidean),5-shot,-,LDA,0.005,5,67.92,0.0,67.92,67.92,67.92,67.92,67.92,1.0,63.547,0.562,0.108
+Classical ProtoNet (cosine),1-shot,-,Learned linear,0.005,5,60.74,0.79,61.11,60.56,59.45,61.14,61.45,3073.0,56.885,4.795,0.151
+Classical ProtoNet (cosine),1-shot,-,PCA,0.005,5,52.92,0.0,52.92,52.92,52.92,52.92,52.92,1.0,47.053,3.09,0.107
+Classical ProtoNet (cosine),1-shot,-,LDA,0.005,5,56.91,0.0,56.91,56.91,56.91,56.91,56.91,1.0,51.307,3.494,0.105
+Classical ProtoNet (cosine),5-shot,-,Learned linear,0.005,5,71.15,1.17,71.07,71.11,72.14,69.27,72.14,3073.0,69.232,9.177,0.155
+Classical ProtoNet (cosine),5-shot,-,PCA,0.005,5,65.18,0.0,65.18,65.18,65.18,65.18,65.18,1.0,61.2,4.276,0.108
+Classical ProtoNet (cosine),5-shot,-,LDA,0.005,5,65.99,0.0,65.99,65.99,65.99,65.99,65.99,1.0,61.267,4.309,0.121
+Circuit-bypass control,1-shot,-,Learned linear,0.01,5,59.93,1.38,62.08,58.81,58.67,59.82,60.28,3137.0,54.933,0.102,0.145
+Circuit-bypass control,1-shot,-,PCA,0.01,5,57.24,0.41,56.76,57.37,57.43,56.88,57.75,65.0,52.707,0.113,0.126
+Circuit-bypass control,1-shot,-,LDA,0.01,5,58.24,0.37,58.21,58.37,58.41,57.62,58.58,65.0,51.461,0.143,0.123
+Circuit-bypass control,5-shot,-,Learned linear,0.01,5,71.19,0.62,71.4,71.6,71.23,71.61,70.12,3137.0,70.149,0.125,0.149
+Circuit-bypass control,5-shot,-,PCA,0.01,5,69.15,0.25,68.73,69.22,69.28,69.12,69.39,65.0,66.645,0.215,0.128
+Circuit-bypass control,5-shot,-,LDA,0.01,5,68.28,0.21,68.04,68.25,68.22,68.62,68.27,65.0,64.744,0.201,0.139
+Variant A (measurement space),1-shot,8,Learned linear,0.001,5,56.59,0.52,56.35,56.81,56.09,56.29,57.39,3121.0,51.235,2.643,4.125
+Variant A (measurement space),1-shot,8,PCA,0.001,5,21.59,0.62,22.29,22.23,21.01,21.11,21.32,49.0,21.115,0.414,3.422
+Variant A (measurement space),1-shot,8,LDA,0.001,5,23.84,1.74,26.86,22.77,23.85,22.81,22.92,49.0,23.109,0.706,3.426
+Variant A (measurement space),5-shot,8,Learned linear,0.001,5,67.68,1.41,67.85,67.01,65.64,68.76,69.13,3121.0,64.813,5.779,5.261
+Variant A (measurement space),5-shot,8,PCA,0.001,5,26.62,1.28,25.04,26.75,25.67,27.5,28.16,49.0,25.939,1.916,4.274
+Variant A (measurement space),5-shot,8,LDA,0.001,5,28.62,1.24,30.3,26.95,29.05,28.08,28.74,49.0,29.475,5.184,4.248
+"QPN-FSTC (Variant B, ours)",1-shot,8,Learned linear,0.001,5,60.93,0.38,60.48,61.39,61.01,61.15,60.62,3121.0,56.227,7.605,3.882
+"QPN-FSTC (Variant B, ours)",1-shot,8,PCA,0.001,5,29.04,0.23,29.34,28.74,28.91,29.11,29.08,49.0,25.029,19.942,3.158
+"QPN-FSTC (Variant B, ours)",1-shot,8,LDA,0.001,5,32.9,0.61,33.42,32.92,33.58,32.19,32.4,49.0,30.813,25.992,4.537
+"QPN-FSTC (Variant B, ours)",5-shot,8,Learned linear,0.001,5,68.22,0.45,68.34,68.33,68.78,67.55,68.07,3121.0,68.339,12.1,4.745
+"QPN-FSTC (Variant B, ours)",5-shot,8,PCA,0.001,5,40.19,0.17,40.41,40.12,39.95,40.19,40.27,49.0,32.813,92.665,3.889
+"QPN-FSTC (Variant B, ours)",5-shot,8,LDA,0.001,5,46.72,0.46,47.15,46.74,47.2,46.31,46.21,49.0,42.056,72.586,3.88
+Variant B-Liu (amplitude average),1-shot,8,Learned linear,0.001,5,60.93,0.38,60.48,61.39,61.01,61.15,60.62,3121.0,56.227,7.605,6.969
+Variant B-Liu (amplitude average),1-shot,8,PCA,0.001,5,29.04,0.23,29.34,28.74,28.91,29.11,29.08,49.0,25.029,19.942,6.241
+Variant B-Liu (amplitude average),1-shot,8,LDA,0.001,5,32.9,0.61,33.42,32.92,33.58,32.19,32.4,49.0,30.813,25.992,6.382
+Variant B-Liu (amplitude average),5-shot,8,Learned linear,0.001,5,67.65,0.48,67.73,67.92,68.21,66.98,67.4,3121.0,67.547,12.293,4.808
+Variant B-Liu (amplitude average),5-shot,8,PCA,0.001,5,34.59,0.32,34.44,34.63,34.13,34.78,34.96,49.0,28.093,194.328,3.879
+Variant B-Liu (amplitude average),5-shot,8,LDA,0.001,5,41.53,0.49,41.23,41.93,42.16,41.28,41.03,49.0,38.053,110.221,3.877

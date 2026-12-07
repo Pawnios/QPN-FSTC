@@ -1,0 +1,8 @@
+circuit: 8 qubits, 96 gates, 24 CNOTs, depth 15
+variant_a_5way5shot_q8_linear_lr0.001_seed3: Variant A (measurement space), 3121 trainable parameters
+  ep   1000  loss 0.3504  val 0.5341  best 0.5341  tau 1.969  62s
+  ep   2000  loss 0.9669  val 0.5915  best 0.5915  tau 3.165  123s
+  ep   3000  loss 0.8285  val 0.6400  best 0.6400  tau 4.484  191s
+  ep   4000  loss 0.9307  val 0.6487  best 0.6487  tau 5.498  254s
+  ep   5000  loss 0.6763  val 0.6567  best 0.6567  tau 6.181  319s
+TEST variant_a_5way5shot_q8_linear_lr0.001_seed3: 68.76% on 1000 episodes

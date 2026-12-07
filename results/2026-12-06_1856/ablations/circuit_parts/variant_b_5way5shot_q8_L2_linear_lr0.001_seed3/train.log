@@ -1,0 +1,8 @@
+circuit: 8 qubits, 64 gates, 16 CNOTs, depth 10
+variant_b_5way5shot_q8_L2_linear_lr0.001_seed3: QPN-FSTC (Variant B, ours), 3105 trainable parameters
+  ep   1000  loss 0.0950  val 0.6824  best 0.6824  tau 12.678  30s
+  ep   2000  loss 0.8952  val 0.6748  best 0.6824  tau 12.937  61s
+  ep   3000  loss 0.9737  val 0.6864  best 0.6864  tau 12.815  91s
+  ep   4000  loss 0.6831  val 0.6732  best 0.6864  tau 12.716  118s
+  ep   5000  loss 0.5964  val 0.6731  best 0.6864  tau 12.897  144s
+TEST variant_b_5way5shot_q8_L2_linear_lr0.001_seed3: 67.96% on 1000 episodes

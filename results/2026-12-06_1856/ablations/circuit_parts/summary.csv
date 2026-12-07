@@ -1,0 +1,15 @@
+method,variant,shot,n_seeds,mean_acc_pct,sd_acc_pct,seed0_acc_pct,seed1_acc_pct,seed2_acc_pct,seed3_acc_pct,seed4_acc_pct,params,mean_best_val_pct,mean_tau_final,mean_train_minutes
+"QPN-FSTC (Variant B, ours)","QPN-FSTC, 1 layer",1-shot,5,61.38,0.38,61.25,61.0,61.46,61.99,61.2,3089.0,56.512,9.528,1.633
+"QPN-FSTC (Variant B, ours)","QPN-FSTC, 1 layer",5-shot,5,68.55,0.37,68.36,68.64,68.12,68.53,69.11,3089.0,68.904,13.749,2.126
+"QPN-FSTC (Variant B, ours)","QPN-FSTC, 2 layers",1-shot,5,61.13,0.66,61.54,61.2,61.4,61.53,59.98,3105.0,56.419,8.296,2.558
+"QPN-FSTC (Variant B, ours)","QPN-FSTC, 2 layers",5-shot,5,68.3,0.44,68.8,68.44,68.59,67.96,67.74,3105.0,68.491,12.765,2.335
+"QPN-FSTC (Variant B, ours)","QPN-FSTC, full circuit (3 layers)",1-shot,5,60.93,0.38,60.48,61.39,61.01,61.15,60.62,3121.0,56.227,7.605,3.882
+"QPN-FSTC (Variant B, ours)","QPN-FSTC, full circuit (3 layers)",5-shot,5,68.22,0.45,68.34,68.33,68.78,67.55,68.07,3121.0,68.339,12.1,4.745
+"QPN-FSTC (Variant B, ours)","QPN-FSTC, no entanglement",1-shot,5,60.59,0.24,60.46,60.39,60.43,60.72,60.95,3121.0,56.467,7.061,2.455
+"QPN-FSTC (Variant B, ours)","QPN-FSTC, no entanglement",5-shot,5,68.53,0.45,69.18,68.6,67.95,68.56,68.35,3121.0,68.469,12.202,5.518
+"QPN-FSTC (Variant B, ours)","QPN-FSTC, no re-uploading",1-shot,5,61.38,0.38,61.25,61.0,61.46,61.99,61.2,3121.0,56.512,9.528,1.946
+"QPN-FSTC (Variant B, ours)","QPN-FSTC, no re-uploading",5-shot,5,68.55,0.37,68.36,68.64,68.12,68.53,69.11,3121.0,68.904,13.749,4.525
+Variant B-Liu (amplitude average),Variant B-Liu (amplitude average),1-shot,5,60.93,0.38,60.48,61.39,61.01,61.15,60.62,3121.0,56.227,7.605,6.969
+Variant B-Liu (amplitude average),Variant B-Liu (amplitude average),5-shot,5,67.65,0.48,67.73,67.92,68.21,66.98,67.4,3121.0,67.547,12.293,4.808
+"Variant B-Liu, renormalised","Variant B-Liu, renormalised",1-shot,5,60.93,0.38,60.48,61.39,61.01,61.15,60.62,3121.0,56.227,7.605,2.513
+"Variant B-Liu, renormalised","Variant B-Liu, renormalised",5-shot,5,71.73,0.61,72.23,72.02,72.26,71.17,70.98,3121.0,70.757,11.677,5.827

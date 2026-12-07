@@ -1,4 +1,4 @@
-"""Fixed reducers fit training rows and retain train-only scaling."""
+"""PCA/LDA are fitted on training rows only and scaled with training statistics."""
 
 import json
 import tempfile
@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-from reducers import load_or_fit_reducer
+from feature_reduction import load_or_fit_reducer
 
 
 class ReducerTest(unittest.TestCase):

@@ -1,0 +1,13 @@
+method,shot,qubits,features,lr,n_seeds,mean_acc_pct,sd_acc_pct,seed0_acc_pct,seed1_acc_pct,seed2_acc_pct,seed3_acc_pct,seed4_acc_pct,params,mean_best_val_pct,mean_tau_final,mean_train_minutes
+Classical ProtoNet (Euclidean),1-shot,-,8,0.005,5,61.1,0.21,61.28,60.98,61.0,60.88,61.36,3073.0,56.808,0.905,0.141
+Classical ProtoNet (Euclidean),1-shot,-,64,0.005,5,64.84,0.38,64.94,64.37,64.51,65.18,65.2,24577.0,58.424,0.298,0.127
+Classical ProtoNet (Euclidean),5-shot,-,8,0.005,5,72.68,0.5,73.19,72.23,73.19,72.64,72.15,3073.0,71.701,1.829,0.174
+Classical ProtoNet (Euclidean),5-shot,-,64,0.005,5,77.73,0.47,77.34,77.92,77.12,78.22,78.04,24577.0,75.835,0.481,0.19
+Classical ProtoNet (cosine),1-shot,-,8,0.005,5,60.74,0.79,61.11,60.56,59.45,61.14,61.45,3073.0,56.885,4.795,0.151
+Classical ProtoNet (cosine),1-shot,-,64,0.005,5,65.59,0.6,65.56,65.48,64.67,66.04,66.2,24577.0,59.795,6.274,0.144
+Classical ProtoNet (cosine),5-shot,-,8,0.005,5,71.15,1.17,71.07,71.11,72.14,69.27,72.14,3073.0,69.232,9.177,0.155
+Classical ProtoNet (cosine),5-shot,-,64,0.005,5,76.88,0.58,76.09,76.96,76.51,77.36,77.47,24577.0,75.477,12.851,0.124
+"QPN-FSTC (Variant B, ours)",1-shot,8,64,0.001,5,65.04,0.36,64.88,65.6,64.89,64.67,65.16,24705.0,59.307,10.966,13.285
+"QPN-FSTC (Variant B, ours)",5-shot,8,64,0.001,5,72.99,0.17,73.1,73.02,72.93,73.17,72.74,24705.0,72.936,23.525,10.607
+Variant B-Liu (amplitude average),1-shot,8,64,0.001,5,65.04,0.36,64.88,65.6,64.89,64.67,65.16,24705.0,59.307,10.966,14.726
+Variant B-Liu (amplitude average),5-shot,8,64,0.001,5,72.27,0.25,72.24,72.26,72.22,72.66,71.96,24705.0,72.179,23.744,16.549
